@@ -153,30 +153,23 @@
 
       <h2 id="hiccups">Hiccups</h2>
 
-      <p>This part cost the most evenings. The hub sat there looking frozen.
-      It wasn't. It was starved. A timer appeared to be running hundreds of
-      times too slow, so I chased the timer. The timer was fine.</p>
+      <p>This part cost the most evenings.</p>
 
-      <p>What was actually happening: an interrupt handler was spinning in a
-      loop waiting for something that could only arrive after the handler
-      returned. A self deadlock, written by me, and it starved everything
-      below it. On a normal computer you rarely write code that runs inside an
-      interrupt. On a bare metal microcontroller you do it constantly, and the
-      failure modes are quiet and absolute. The display just stops updating.
-      No stack trace, no helpful exception, just a brick that looks dead.</p>
+      <p>The hub looked frozen. It wasn't. An interrupt handler was stuck
+      waiting for something that could only happen after the handler finished.
+      A self deadlock that starved everything else. On a normal computer you
+      almost never write code that runs inside an interrupt. On a bare metal
+      microcontroller you do it constantly, and when it goes wrong there's no
+      stack trace, no exception, just a brick that looks dead.</p>
 
-      <p>Bounding the wait fixed the display and immediately broke USB
-      enumeration. One constant controlled both a legitimate 80 ms startup
-      delay and the interrupt wait. Shorten it for the interrupt and the
-      device stops appearing on the host while the hub itself looks perfectly
-      healthy. I kept checking the display because that was the original
-      symptom. The next regression walked in through the door I stopped
-      watching.</p>
+      <p>Fixing the wait broke USB. One constant was doing two jobs.
+      Shortening it for the interrupt made the device disappear from the
+      computer while the hub itself looked fine. I kept checking the display
+      (the original symptom) and missed the new problem for a while.</p>
 
-      <p>When USB came back, the serial port opened and printed nothing. Also
-      not a failure. Output is discarded until the host raises DTR. The moment
-      the terminal asserted it, the lines appeared, already counting. The hub
-      had been talking into a room with the intercom off.</p>
+      <p>When USB finally came back, the serial port stayed silent until the
+      terminal raised DTR. The hub had been printing the whole time, just into
+      a closed channel.</p>
 
       <p>I designed and wrote the code. AI helped with a few low level byte
       patterns that would have taken much longer by hand, and I used Copilot
