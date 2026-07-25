@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KinetiGo: a Go toolchain for LEGO robotics</title>
+<meta property="article:published_time" content="2026-07-25">
+<meta name="description" content="Real Go, compiled with TinyGo, running directly on the LEGO MINDSTORMS and SPIKE Prime hub. A toolchain, an IDE whose preview is driven by real runs, and the debugging that came with it. An independent project, not affiliated with LEGO or Pybricks.">
+<link rel="canonical" href="https://eitamring.github.io/posts/kinetigo.html">
+<link rel="alternate" type="application/atom+xml" title="eitam ring - systems notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="eitam ring">
+<meta property="og:title" content="KinetiGo: a Go toolchain for LEGO robotics">
+<meta property="og:description" content="Real Go, compiled with TinyGo, running directly on the LEGO MINDSTORMS and SPIKE Prime hub. A toolchain, an IDE whose preview is driven by real runs, and the debugging that came with it. An independent project, not affiliated with LEGO or Pybricks.">
+<meta property="og:url" content="https://eitamring.github.io/posts/kinetigo.html">
+<meta property="og:image" content="https://eitamring.github.io/assets/kinetigo-studio.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="530">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KinetiGo: a Go toolchain for LEGO robotics">
+<meta name="twitter:description" content="Real Go, compiled with TinyGo, running directly on the LEGO MINDSTORMS and SPIKE Prime hub. A toolchain, an IDE whose preview is driven by real runs, and the debugging that came with it. An independent project, not affiliated with LEGO or Pybricks.">
+<meta name="twitter:image" content="https://eitamring.github.io/assets/kinetigo-studio.png">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='18' cy='12' r='7' fill='%230e7570'/%3E%3Ccircle cx='46' cy='12' r='7' fill='%230e7570'/%3E%3Cellipse cx='32' cy='38' rx='24' ry='22' fill='%230e7570'/%3E%3Ccircle cx='24' cy='32' r='7.5' fill='%23fff'/%3E%3Ccircle cx='40' cy='32' r='7.5' fill='%23fff'/%3E%3Ccircle cx='26' cy='33' r='3' fill='%231f2933'/%3E%3Ccircle cx='38' cy='33' r='3' fill='%231f2933'/%3E%3Cellipse cx='32' cy='43' rx='6' ry='4.5' fill='%23d7ebe9'/%3E%3Ccircle cx='32' cy='40.5' r='1.8' fill='%231f2933'/%3E%3Crect x='28.6' y='45' width='3.2' height='4.5' rx='1' fill='%23fff'/%3E%3Crect x='32.2' y='45' width='3.2' height='4.5' rx='1' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="site">
+  <div class="container">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+        <circle cx="18" cy="12" r="7" fill="#0e7570"/>
+        <circle cx="46" cy="12" r="7" fill="#0e7570"/>
+        <circle cx="18" cy="12" r="3" fill="#d7ebe9"/>
+        <circle cx="46" cy="12" r="3" fill="#d7ebe9"/>
+        <ellipse cx="32" cy="38" rx="24" ry="22" fill="#0e7570"/>
+        <circle cx="24" cy="32" r="7.5" fill="#fff"/>
+        <circle cx="40" cy="32" r="7.5" fill="#fff"/>
+        <circle cx="26" cy="33" r="3" fill="#1f2933"/>
+        <circle cx="38" cy="33" r="3" fill="#1f2933"/>
+        <ellipse cx="32" cy="43" rx="6" ry="4.5" fill="#d7ebe9"/>
+        <circle cx="32" cy="40.5" r="1.8" fill="#1f2933"/>
+        <rect x="28.6" y="45" width="3.2" height="4.5" rx="1" fill="#fff"/>
+        <rect x="32.2" y="45" width="3.2" height="4.5" rx="1" fill="#fff"/>
+      </svg>
+      <div>
+        <div class="name"><a href="/">eitam ring</a></div>
+        <div class="tagline">systems notes - Go, GPUs, and pipelines that don't allocate</div>
+      </div>
+    </div>
+    <nav>
+      <a href="/">posts</a>
+      <a href="https://github.com/eitamring/gocudrv">gocudrv</a>
+      <a href="https://github.com/ClassMesh/classmesh">classmesh</a>
+      <a href="https://github.com/eitamring">github</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="post-grid">
+
+    <nav class="rail toc" aria-label="Table of contents">
+      <h4>contents</h4>
+      <a href="#what">What it actually is</a>
+      <a href="#hello">The first program</a>
+      <a href="#hiccups">Hiccups</a>
+      <a href="#now">Where it stands</a>
+      <a href="#credits">Pybricks and TinyGo</a>
+    </nav>
+
+    <article>
+      <h1>KinetiGo: a Go toolchain for LEGO robotics</h1>
+      <div class="meta">2026-07-25 · Go, TinyGo, one LEGO hub</div>
+
+      <p>Not sure this is of interest to anyone. But it's where my evenings
+      have been going lately, so I'm writing it down. KinetiGo is a Go
+      toolchain and IDE for the LEGO MINDSTORMS and SPIKE Prime hub. You write
+      Go, hit run, and the little plastic brick does what you told it to.
+      Quick note up front, since the title has "LEGO" in it: this is an
+      independent project. Not affiliated with LEGO or Pybricks.</p>
+
+      <p>It exists because a friend's kid decided he wanted to learn real Go,
+      not blocks. I was too proud of him to let that slide. That's the whole
+      origin story.</p>
+
+      <h2 id="what">What it actually is</h2>
+
+      <p>I want to be precise here, because "Go on LEGO" can mean a few
+      different things.</p>
+
+      <p>The programs are real Go. They get compiled for the hub's
+      microcontroller with TinyGo and they run on the hub itself. The laptop
+      is not puppeting the brick over a cable. The binary lives on the hub and
+      runs there, display, sound, lights, the lot.</p>
+
+      <p>The IDE side is KinetiGo Studio. It compiles your Go, runs it against
+      a simulator, and drives the preview from a typed event stream the
+      firmware emits. That last part matters to me. When the preview shows a
+      heart on the matrix, it's because your program actually set a heart on
+      the matrix and the event came through. Not because some canned animation
+      plays when you press the button. The preview reflects a real run.</p>
+
+      <p>It ships with a few small examples too. That's how most people
+      actually learn: take something that works and break it a little.</p>
+
+      <figure class="diagram">
+        <img src="/assets/kinetigo-studio.png" width="1280" height="530"
+          alt="KinetiGo Studio: a Go source editor on the left setting a heart on the matrix and a red status light, and on the right a live preview showing the 5x5 matrix with the heart, the red light, and a console reading Run ended, exit 0 in 0.38s.">
+        <figcaption>the first program, more or less mandatory: a heart on the
+        matrix and a red light. The preview on the right is a real run of the
+        code on the left, exit 0 and all.</figcaption>
+      </figure>
+
+      <h2 id="hello">The first program</h2>
+
+      <p>Here's the whole hello world, same program as in the screenshot:</p>
+
+      <pre class="code-numbered"><code><span class="ln"><span class="tok-k">package</span> main</span>
+<span class="ln"> </span>
+<span class="ln"><span class="tok-k">import</span> <span class="tok-s">"github.com/kinetigo/kinetigo-hub/hub"</span></span>
+<span class="ln"> </span>
+<span class="ln"><span class="tok-k">func</span> main() {</span>
+<span class="ln">	hub.Matrix.SetImage(hub.ImageHeart)</span>
+<span class="ln">	hub.StatusLight.SetColor(hub.ColorRed)</span>
+<span class="ln">	<span class="tok-k">if</span> err := hub.Update(); err != nil {</span>
+<span class="ln">		panic(err)</span>
+<span class="ln">	}</span>
+<span class="ln">}</span></code></pre>
+
+      <p><code>ImageHeart</code> sounds like magic. It isn't. It's just the
+      built in starting point for the first program somebody writes, and
+      underneath it's pixel by pixel. Here's the real definition, exactly as
+      it sits in the source:</p>
+
+      <pre class="code-numbered"><code><span class="ln"><span class="tok-k">var</span> ImageHeart = [<span class="tok-n">5</span>][<span class="tok-n">5</span>]uint8{</span>
+<span class="ln">	{<span class="tok-n">0</span>, <span class="tok-n">20</span>, <span class="tok-n">0</span>, <span class="tok-n">20</span>, <span class="tok-n">0</span>},</span>
+<span class="ln">	{<span class="tok-n">20</span>, <span class="tok-n">20</span>, <span class="tok-n">20</span>, <span class="tok-n">20</span>, <span class="tok-n">20</span>},</span>
+<span class="ln">	{<span class="tok-n">20</span>, <span class="tok-n">20</span>, <span class="tok-n">20</span>, <span class="tok-n">20</span>, <span class="tok-n">20</span>},</span>
+<span class="ln">	{<span class="tok-n">0</span>, <span class="tok-n">20</span>, <span class="tok-n">20</span>, <span class="tok-n">20</span>, <span class="tok-n">0</span>},</span>
+<span class="ln">	{<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">20</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>},</span>
+<span class="ln">}</span></code></pre>
+
+      <p>A five by five grid of brightness values. 0 is off, 100 is full, so
+      the heart is drawn at 20 percent. There's also
+      <code>SetPixel(x, y, brightness)</code> for setting one dot at a time,
+      which is what a kid actually reaches for once the heart gets boring.</p>
+
+      <p>One more detail worth a sentence: <code>SetImage</code> and
+      <code>SetColor</code> only stage what you want. <code>Update</code> is
+      what commits it to the hardware, which is why the example ends there
+      and checks the error.</p>
+
+      <h2 id="hiccups">Hiccups</h2>
+
+      <p>This part cost the most evenings. The hub sat there looking frozen.
+      It wasn't. It was starved. A timer appeared to be running hundreds of
+      times too slow, so I chased the timer. The timer was fine.</p>
+
+      <p>What was actually happening: an interrupt handler was spinning in a
+      loop waiting for something that could only arrive after the handler
+      returned. A self deadlock, written by me, and it starved everything
+      below it. On a normal computer you rarely write code that runs inside an
+      interrupt. On a bare metal microcontroller you do it constantly, and the
+      failure modes are quiet and absolute. The display just stops updating.
+      No stack trace, no helpful exception, just a brick that looks dead.</p>
+
+      <p>Bounding the wait fixed the display and immediately broke USB
+      enumeration. One constant controlled both a legitimate 80 ms startup
+      delay and the interrupt wait. Shorten it for the interrupt and the
+      device stops appearing on the host while the hub itself looks perfectly
+      healthy. I kept checking the display because that was the original
+      symptom. The next regression walked in through the door I stopped
+      watching.</p>
+
+      <p>When USB came back, the serial port opened and printed nothing. Also
+      not a failure. Output is discarded until the host raises DTR. The moment
+      the terminal asserted it, the lines appeared, already counting. The hub
+      had been talking into a room with the intercom off.</p>
+
+      <p>I designed and wrote the code. AI helped with a few low level byte
+      patterns that would have taken much longer by hand, and I used Copilot
+      for some of the more tedious tests.</p>
+
+      <h2 id="now">Where it stands</h2>
+
+      <p>Today: a program written in Go runs on the hub, prints back to my
+      computer over USB, and the display and the sound keep going while it
+      does. Reading that back it doesn't sound like much. Sitting at the bench
+      watching the numbers come up the port, it felt like a lot.</p>
+
+      <figure class="diagram">
+        <img src="/assets/kinetigo-hub.gif" width="280" height="502"
+          style="width:280px;max-width:100%"
+          alt="The real LEGO hub running the firmware, its display and status light animating.">
+        <figcaption>the real brick running the firmware. It loops because I
+        kept filming it.</figcaption>
+      </figure>
+
+      <p>There's still a long way to go, and I'll name the worst of it so
+      nobody thinks I'm hiding it. I still have to load the program over DFU
+      (Device Firmware Upgrade) every single time I want to update the code.
+      Hold the button, flash, reboot, every change. Getting rid of that is on
+      the list, near the top.</p>
+
+      <p>The repository isn't public yet. I want to clean it up first. I'll
+      open it after that.</p>
+
+      <h2 id="credits">Pybricks and TinyGo</h2>
+
+      <p>Two projects carried this one, and they deserve more than a footnote.
+      <a href="https://pybricks.com/">Pybricks</a> is the prior art for
+      programmable firmware on these hubs, the project that proved the whole
+      category is possible. I learned a great deal from studying it.
+      <a href="https://tinygo.org/">TinyGo</a> is what makes Go on this chip
+      possible at all. Without it there is no KinetiGo, full stop.</p>
+
+      <p>It's getting there. A small plastic brick runs Go now. That seems
+      like reason enough to keep going.</p>
+
+      <hr>
+      <p><em>KinetiGo is an independent project, not affiliated with LEGO or
+      Pybricks. LEGO is a trademark of the LEGO Group, which does not sponsor,
+      authorize or endorse this project.</em></p>
+    </article>
+
+    <aside class="rail repos" aria-label="Code links">
+      <h4>code</h4>
+      <a href="https://github.com/eitamring">github profile</a>
+      <div class="desc">kinetigo lands here once it's cleaned up</div>
+      <a href="https://github.com/eitamring/gocudrv">gocudrv</a>
+      <div class="desc">pure-Go CUDA driver</div>
+      <a href="https://github.com/ClassMesh/classmesh">classmesh</a>
+      <div class="desc">classification cascade in Go</div>
+    </aside>
+
+  </div>
+</main>
+
+<footer class="site">
+  <div class="container">
+    © eitam ring · <a href="https://github.com/eitamring">github</a>
+  </div>
+</footer>
+
+</body>
+</html>

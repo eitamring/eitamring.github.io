@@ -70,7 +70,7 @@ article blockquote{
   border-left:3px solid var(--accent);padding-left:16px;margin:0 0 16px;
   color:var(--muted);font-style:italic;
 }
-article img{max-width:100%;border-radius:6px;margin:8px 0 16px}
+article img{max-width:100%;height:auto;border-radius:6px;margin:8px 0 16px}
 article hr{border:none;border-top:1px solid var(--line);margin:32px 0}
 article mark{background:var(--accent-soft);padding:1px 4px;border-radius:3px}
 
