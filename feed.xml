@@ -5,8 +5,16 @@
   <link href="https://eitamring.github.io/feed.xml" rel="self"/>
   <link href="https://eitamring.github.io/"/>
   <id>https://eitamring.github.io/</id>
-  <updated>2026-07-11T00:00:00Z</updated>
+  <updated>2026-12-18T00:00:00Z</updated>
   <author><name>Eitam Ring</name></author>
+  <entry>
+    <title>go-mask and the two LEDs in box 5</title>
+    <link href="https://eitamring.github.io/posts/go-mask.html"/>
+    <id>https://eitamring.github.io/posts/go-mask.html</id>
+    <published>2026-12-18T00:00:00Z</published>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <summary>I pointed at a red LED and got a little of its shadow too. What my Go CUDA stack does with a photo of my electronics bench.</summary>
+  </entry>
   <entry>
     <title>Ten weekends of CUDA in Go: 30 functions became 106</title>
     <link href="https://eitamring.github.io/posts/gocudrv-ten-weekends.html"/>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>go-mask and the two LEDs in box 5</title>
+<meta property="article:published_time" content="2026-12-18">
+<meta name="description" content="I pointed at a red LED and got a little of its shadow too. What my Go CUDA stack does with a photo of my electronics bench.">
+<link rel="canonical" href="https://eitamring.github.io/posts/go-mask.html">
+<link rel="alternate" type="application/atom+xml" title="eitam ring - systems notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="eitam ring">
+<meta property="og:title" content="go-mask and the two LEDs in box 5">
+<meta property="og:description" content="I pointed at a red LED and got a little of its shadow too. What my Go CUDA stack does with a photo of my electronics bench.">
+<meta property="og:url" content="https://eitamring.github.io/posts/go-mask.html">
+<meta property="og:image" content="https://eitamring.github.io/assets/go-mask/bench-proposals.png">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="go-mask and the two LEDs in box 5">
+<meta name="twitter:description" content="I pointed at a red LED and got a little of its shadow too. What my Go CUDA stack does with a photo of my electronics bench.">
+<meta name="twitter:image" content="https://eitamring.github.io/assets/go-mask/bench-proposals.png">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='18' cy='12' r='7' fill='%230e7570'/%3E%3Ccircle cx='46' cy='12' r='7' fill='%230e7570'/%3E%3Cellipse cx='32' cy='38' rx='24' ry='22' fill='%230e7570'/%3E%3Ccircle cx='24' cy='32' r='7.5' fill='%23fff'/%3E%3Ccircle cx='40' cy='32' r='7.5' fill='%23fff'/%3E%3Ccircle cx='26' cy='33' r='3' fill='%231f2933'/%3E%3Ccircle cx='38' cy='33' r='3' fill='%231f2933'/%3E%3Cellipse cx='32' cy='43' rx='6' ry='4.5' fill='%23d7ebe9'/%3E%3Ccircle cx='32' cy='40.5' r='1.8' fill='%231f2933'/%3E%3Crect x='28.6' y='45' width='3.2' height='4.5' rx='1' fill='%23fff'/%3E%3Crect x='32.2' y='45' width='3.2' height='4.5' rx='1' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="site">
+  <div class="container">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+        <circle cx="18" cy="12" r="7" fill="#0e7570"/>
+        <circle cx="46" cy="12" r="7" fill="#0e7570"/>
+        <circle cx="18" cy="12" r="3" fill="#d7ebe9"/>
+        <circle cx="46" cy="12" r="3" fill="#d7ebe9"/>
+        <ellipse cx="32" cy="38" rx="24" ry="22" fill="#0e7570"/>
+        <circle cx="24" cy="32" r="7.5" fill="#fff"/>
+        <circle cx="40" cy="32" r="7.5" fill="#fff"/>
+        <circle cx="26" cy="33" r="3" fill="#1f2933"/>
+        <circle cx="38" cy="33" r="3" fill="#1f2933"/>
+        <ellipse cx="32" cy="43" rx="6" ry="4.5" fill="#d7ebe9"/>
+        <circle cx="32" cy="40.5" r="1.8" fill="#1f2933"/>
+        <rect x="28.6" y="45" width="3.2" height="4.5" rx="1" fill="#fff"/>
+        <rect x="32.2" y="45" width="3.2" height="4.5" rx="1" fill="#fff"/>
+      </svg>
+      <div>
+        <div class="name"><a href="/">eitam ring</a></div>
+        <div class="tagline">systems notes - Go, GPUs, and pipelines that don't allocate</div>
+      </div>
+    </div>
+    <nav>
+      <a href="/">posts</a>
+      <a href="https://github.com/eitamring/gocudrv">gocudrv</a>
+      <a href="https://github.com/ClassMesh/classmesh">classmesh</a>
+      <a href="https://github.com/eitamring">github</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="post-grid">
+
+    <nav class="rail toc" aria-label="Table of contents">
+      <h4>contents</h4>
+      <a href="#why-cuda">Why the CUDA in the first place</a>
+      <a href="#bench">My bench</a>
+      <a href="#red">Just the red one</a>
+      <a href="#go">The Go part</a>
+      <a href="#paint">A paint job</a>
+      <a href="#now">Where it stands</a>
+      <a href="#credits">Photo credit</a>
+    </nav>
+
+    <article>
+      <h1>go-mask and the two LEDs in box 5</h1>
+      <div class="meta">2026-12-18 · Go, CUDA, two LEDs</div>
+
+      <p>First, thank you for the response to
+      <a href="https://eitamring.github.io/posts/gocudrv-ten-weekends.html">Ten weekends of CUDA in Go</a>.
+      I spent a fair bit of that post explaining how long it takes to add
+      two vectors. I thought I'd show you what I'm actually using all this
+      for.</p>
+
+      <h2 id="why-cuda">Why the CUDA in the first place</h2>
+
+      <p>I started all this CUDA work when I got into robotics and
+      started learning about performance. I'm now learning computer
+      vision properly, and I want to actually use my own CUDA
+      libraries for it.</p>
+
+      <p>It's still a work in progress. I wanted to show you how far
+      I've got. At the moment the two LEDs on my bench are giving me
+      enough trouble, and neither of them is moving.</p>
+
+      <h2 id="bench">My bench</h2>
+
+      <p>I'm starting to get into electronics, and I'd like to be able to
+      point at a part on my bench and get back just that part of the
+      picture. So I wrote go-mask.</p>
+
+      <p>I took this photo and let go-mask find objects across the whole
+      frame on CUDA. Each one gets a box, a number and the outline of
+      its mask.</p>
+
+      <figure class="diagram">
+        <a href="/assets/go-mask/bench-proposals.png">
+          <img src="/assets/go-mask/bench-proposals.png" width="1600" height="900"
+            alt="My bench with numbered boxes and outlines. Capacitors 3, 6, 7 and 9 are separate. Box 5 near the top contains both the red and blue LEDs.">
+        </a>
+        <figcaption>four capacitors, four numbers. Two LEDs, one number.</figcaption>
+      </figure>
+
+      <p>Numbers 3, 6, 7 and 9 are the four capacitors. All four came
+      out cleanly, each on it's own. It got the scissors too.</p>
+
+      <p>Now look at number 5. The red and blue LEDs touch, so I got one
+      object back. Number 4 is an orange box and a blue fabric case. The
+      white cable on the white mat barely shows up at all.</p>
+
+      <p>I'm the one calling number 3 a capacitor. As far as go-mask is
+      concerned it's number 3.</p>
+
+      <h2 id="red">Just the red one</h2>
+
+      <p>Suppose I want the red plastic. I can give go-mask a box and
+      point at the bit I want. I drew the box here. As you can see I
+      managed to get quite a bit of the blue LED in it too.</p>
+
+      <figure class="diagram">
+        <img src="/assets/go-mask/led-input.png" width="320" height="240"
+          style="width:48%;max-width:320px"
+          alt="A red LED touching a blue LED on a pale mat.">
+        <img src="/assets/go-mask/led-pick.png" width="320" height="240"
+          style="width:48%;max-width:320px"
+          alt="Point on the red plastic, yellow box around it and a blue sampling ring just outside the box.">
+        <figcaption>my contribution to the algorithm, a dot and a fairly generous box.</figcaption>
+      </figure>
+
+      <p>The picker samples the plastic around the dot and the bench in
+      the thin ring outside the box. If I ask which pixels look different
+      from the bench I get 8,645 of them. The blue LED is every bit as
+      good at being different from the bench as the red one.</p>
+
+      <figure class="diagram">
+        <img src="/assets/go-mask/led-foreground.png" width="320" height="240"
+          style="width:48%;max-width:320px"
+          alt="Foreground by contrast alone, with both LED bodies and parts of the metal legs in white.">
+        <img src="/assets/go-mask/led-support.png" width="320" height="240"
+          style="width:48%;max-width:320px"
+          alt="Material support after checking colour, with the blue LED gone and some shadow below the red one.">
+        <figcaption>on the left, different from the bench. On the right, also red.</figcaption>
+      </figure>
+
+      <p>On the right I took the colour of the plastic into account.
+      That gets me down to 5,077 pixels. This is what I call material
+      support. Fill in small gaps and soften the edge and I get the
+      final mask, 5,278 pixels.</p>
+
+      <p>I'm counting anything at or above 128 in all three pictures.
+      The mask itself is soft. Each pixel gets a byte, so I can keep a
+      little of a pixel at the the edge instead of having to make up my mind
+      about it.</p>
+
+      <figure class="diagram">
+        <img src="/assets/go-mask/led-alpha.png" width="320" height="240"
+          style="width:48%;max-width:320px"
+          alt="Final alpha mask with a white centre and a soft grey edge against black.">
+        <img src="/assets/go-mask/led-outline.png" width="320" height="240"
+          style="width:48%;max-width:320px"
+          alt="Green outline at the 128 cutoff bulging below the red LED into its shadow.">
+        <figcaption>that little belly at the bottom is the shadow. It's red too.</figcaption>
+      </figure>
+
+      <h2 id="go">The Go part</h2>
+
+      <p>At the bottom is <a href="https://github.com/eitamring/gocudrv">gocudrv</a>,
+      my pure Go CUDA driver. On top of it is
+      <a href="https://github.com/eitamlabs/go-cudakit">go-cudakit</a>,
+      which is public now. One worker pinned to an OS thread per context,
+      buffers, a job runner and embedded PTX. go-mask uses that worker to
+      build the mask on the GPU. I made go-mask CUDA only on purpose.
+      There's no CPU fallback.</p>
+
+      <p>Here's the pick and the mask for the LED above. I've already
+      loaded the photo into <code>src</code>, an <code>*image.NRGBA</code>,
+      and created worker once with <code>cudakit.NewWorker(ctx, 0)</code>.</p>
+
+      <pre class="code-numbered"><code><span class="ln">box := image.Rect(<span class="tok-n">90</span>, <span class="tok-n">28</span>, <span class="tok-n">224</span>, <span class="tok-n">162</span>)</span>
+<span class="ln">seed := image.Pt(<span class="tok-n">146</span>, <span class="tok-n">75</span>)</span>
+<span class="ln">boxes := []image.Rectangle{box}</span>
+<span class="ln">region, err := (pick.RegionPicker{}).Pick(src, seed, boxes)</span>
+<span class="ln"><span class="tok-k">if</span> err != nil {</span>
+<span class="ln">	<span class="tok-k">return</span> mask.Result{}, err</span>
+<span class="ln">}</span>
+<span class="ln"><span class="tok-k">return</span> mask.RunRGBA(ctx, worker, mask.Request{</span>
+<span class="ln">	FrameID: <span class="tok-s">"led"</span>, Source: src, Region: region,</span>
+<span class="ln">})</span></code></pre>
+
+      <p>The bit I want back is <code>Result.Alpha</code>. That's the
+      last black and white picture above, cropped to the box.</p>
+
+      <h2 id="paint">A paint job</h2>
+
+      <p>I picked one point on the blue door of the Beetle, gave it a
+      box around the car and used the mask to change the paint to magenta.</p>
+
+      <figure class="diagram">
+        <a href="/assets/go-mask/car-before-after.png">
+          <img src="/assets/go-mask/car-before-after.png" width="1572" height="404"
+            alt="Three toy cars before and after recolouring. The blue Beetle at the top right turns magenta. The red and green cars stay the same.">
+        </a>
+        <figcaption>the other two owners declined.</figcaption>
+      </figure>
+
+      <p>The other cars, wheels, windows, chrome and background are
+      untouched. The pale highlights along the roof barely changed
+      either. You can see why in the mask.</p>
+
+      <figure class="diagram">
+        <img src="/assets/go-mask/car-mask.png" width="912" height="575"
+          style="width:456px;max-width:100%"
+          alt="White Beetle paint mask with black gaps for the windows, wheels and trim, and specks missing along the roof.">
+        <figcaption>white gets magenta, black keeps its colour. Grey gets a bit of both.</figcaption>
+      </figure>
+
+      <p>It works on moving pictures too. I pick the ear cup once and
+      the example tracks it and recolours it live. These are generated
+      test frames for now. The same example takes a webcam or a folder
+      of frames.</p>
+
+      <figure class="diagram">
+        <img src="/assets/go-mask/headphones.gif" width="320" height="240"
+          style="width:320px;max-width:100%"
+          alt="Generated headphones moving while the near ear cup cycles through colours.">
+        <figcaption>the headphones are made of Go.</figcaption>
+      </figure>
+
+      <p>One small detail I like here. I keep the original frame for
+      tracking. Otherwise I spend the next frame looking for something
+      I just changed the colour of.</p>
+
+      <h2 id="now">Where it stands</h2>
+
+      <p>I'm making <a href="https://github.com/eitamlabs/go-mask">go-mask</a>
+      public. The part I'm building on top of it, my bench helper is
+      what puts names to the parts. It's a set of deterministic rules.
+      On three photos it labelled 12 out of 12 capacitors and 6 out of
+      6 LEDs. Nothing else got called a part.</p>
+
+      <p>I like the 12 out of 12. The number to keep an eye on is the
+      three.</p>
+
+      <h2 id="credits">Photo credit</h2>
+
+      <p><a href="https://commons.wikimedia.org/wiki/File:Toy_Cars.jpg">Toy Cars</a>,
+      National Museum of American Diplomacy, US Department of State.
+      Public domain. The choice of magenta is entirely my fault.</p>
+    </article>
+
+    <aside class="rail repos" aria-label="Code links">
+      <h4>code</h4>
+      <a href="https://github.com/eitamlabs/go-mask">go-mask</a>
+      <div class="desc">material masks on CUDA</div>
+      <a href="https://github.com/eitamlabs/go-cudakit">go-cudakit</a>
+      <div class="desc">workers, buffers and jobs</div>
+      <a href="https://github.com/eitamring/gocudrv">gocudrv</a>
+      <div class="desc">pure-Go CUDA driver</div>
+    </aside>
+
+  </div>
+</main>
+
+<footer class="site">
+  <div class="container">
+    © eitam ring · <a href="https://github.com/eitamring">github</a>
+  </div>
+</footer>
+
+</body>
+</html>
